@@ -2,7 +2,6 @@
 module top(
     input logic sys_clk,
     input logic sys_rst_n,
-    ////output logic [7:0] leds
     output logic [3:0] leds,      // 4 Green LEDs
     output logic [5:0] rgb_leds,  // 2 RGB LEDs (R-G-B each)
     input  logic [3:0] sw,        // 4 Switches
@@ -21,43 +20,6 @@ module top(
     apb_interface mif();
     assign mif.pclk = sys_clk;
     assign mif.prstn = sys_rst_n;
-    //assign mif.pwdata = 32'hFFFFFFFF;
-    
-    //apb_slave_dut #(.AW(32), .DW(32), .SW(4), .DEPTH(256)) slave_0 (
-    //  .PCLK(mif.pclk),
-    //  .PRESETn(mif.prstn),
-    //  .PADDR(mif.paddr),
-    //  .PPROT(pprot),
-    //  .PNSE(pnse),
-    //  .PSEL(mif.psel[0]),
-    //  .PENABLE(mif.penable),
-    //  .PWRITE(mif.pwrite),
-    //  .PWDATA(mif.pwdata),
-    //  .PREADY(pready_s0),
-    //  .PRDATA(prdata_s0),
-    //  .PSTRB(mif.pstrb),
-    //  .PSLVERR(pslverr_s0),
-    //  .leds(s0_leds),
-    //  .rgb_leds(s0_rgb),
-    //  .switches(sw),
-    //  .buttons(btn)
-    //);
-
-    //apb_slave_dut #(.AW(32), .DW(32), .SW(4), .DEPTH(256)) slave_1 (
-    //  .PCLK(mif.pclk),
-    //  .PRESETn(mif.prstn),
-    //  .PADDR(mif.paddr),
-    //  .PPROT(pprot),
-    //  .PNSE(pnse),
-    //  .PSEL(mif.psel[1]),
-    //  .PENABLE(mif.penable),
-    //  .PWRITE(mif.pwrite),
-    //  .PWDATA(mif.pwdata),
-    //  .PREADY(pready_s1),
-    //  .PRDATA(prdata_s1),
-    //  .PSTRB(mif.pstrb),
-    //  .PSLVERR(pslverr_s1)
-    //);
     
     initial begin
         pprot = 3'b000;

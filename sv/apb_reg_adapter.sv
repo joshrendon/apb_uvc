@@ -2,6 +2,7 @@
 `define APB_REG_ADAPTER_SV
 class apb_reg_adapter extends uvm_reg_adapter;
     `uvm_object_utils(apb_reg_adapter)
+    apb_config                   cfg;
 
     function new(string name="apb_reg_adapter");
         super.new(name);
@@ -14,9 +15,7 @@ class apb_reg_adapter extends uvm_reg_adapter;
         item.paddr = rw.addr;
         item.pwrite = (rw.kind == UVM_WRITE) ? APB_WRITE : APB_READ;
         item.pdata  = rw.data;
-        // cfg.addr_map.decode(rw.addr)
-        // psel =  cfg.addr_map.decode(rw.addr);
-        item.psel   = 2'b01; // Hardcoded to SLV0 for now
+        item.psel   = cfg.addr_map.decode(rw.addr);
         item.pstrb  = 4'hf; 
         return item;
     endfunction

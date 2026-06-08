@@ -24,4 +24,5 @@
     //`endif
 
     `define APB_BASE_REGION_ADDR 32'h4000_0000
+    `define APB_CSR_REGION_BASE_ADDR 32'h4000_1000
 `endif

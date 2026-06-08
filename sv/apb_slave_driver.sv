@@ -45,8 +45,8 @@ class apb_slave_driver extends apb_driver;
         
         // Finalize transaction
         if (vif.slave_cb.penable) begin
-            `uvm_info("APB_SLV_DRV", $sformatf("s_cfg:\n%s", s_cfg.sprint()), UVM_LOW)
-            `uvm_info("apb_slave_driver", $sformatf("$size(s_cfg.storage.mem) = %0d", $size(s_cfg.storage.mem)), UVM_NONE)
+            `uvm_info("APB_SLV_DRV", $sformatf("s_cfg:\n%s", s_cfg.sprint()), UVM_HIGH)
+            `uvm_info("APB_SLV_DRV", $sformatf("$size(s_cfg.storage.mem) = %0d", $size(s_cfg.storage.mem)), UVM_HIGH)
 
             s_cfg.storage.display_mem();
 

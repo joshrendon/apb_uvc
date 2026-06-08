@@ -164,10 +164,10 @@ class apb_reg_test extends apb_test;
     endtask
 endclass : apb_reg_test
 
-class apb_slv_test extends apb_test;
-    `uvm_component_utils(apb_slv_test)
+class apb_reg_slv_test extends apb_test;
+    `uvm_component_utils(apb_reg_slv_test)
 
-    function new(string name = "apb_slv_test", uvm_component parent = null);
+    function new(string name = "apb_reg_slv_test", uvm_component parent = null);
         super.new(name, parent);
     endfunction
 
@@ -197,7 +197,7 @@ class apb_slv_test extends apb_test;
         mst_seq.start(env.master_agent.seq);
         phase.drop_objection(this);
     endtask
-endclass : apb_slv_test
+endclass : apb_reg_slv_test
 
 class apb_ral_test extends apb_test;
     `uvm_component_utils(apb_ral_test)
@@ -228,3 +228,4 @@ class apb_ral_test extends apb_test;
       run_phase.phase_done.set_drain_time(this, 100ns); // Give it enough time to finish the last ACCESS
     endfunction
 endclass : apb_ral_test
+

@@ -39,14 +39,19 @@ class apb_env extends uvm_env;
         reg_block = apb_reg_block::type_id::create("reg_block", this);
         uvm_config_db#(apb_reg_block)::set(this, "*", "reg_block", reg_block);
         void'(reg_block.build());
+        reg_block.reset();
         scb.reg_block = reg_block;
 
         m_adapter = apb_reg_adapter::type_id::create("m_adapter");
+        //m_predictor = uvm_reg_predictor#(apb_item)::type_id::create("m_predictor", this);
         m_predictor = apb_reg_predictor::type_id::create("m_predictor", this);
+
         if (cfg.has_bus_monitor) begin
             bus_monitor = apb_bus_monitor::type_id::create("bus_monitor", this);
             uvm_config_db#(apb_config)::set(this, "bus_monitor", "cfg", cfg);
         end
+
+        cfg.reg_block = this.reg_block;
 
         // Enable RAL model mirror update logging
         uvm_config_db#(string)::set(this, "m_predictor", "verbosity", "UVM_MEDIUM");
@@ -60,12 +65,12 @@ class apb_env extends uvm_env;
         reg_block.default_map.set_auto_predict(0);
         m_predictor.map     = reg_block.default_map;
         m_predictor.adapter = m_adapter;
+        m_adapter.cfg       = cfg;
 
         // Connect the agent's monitor to the predictor
         if (cfg.has_bus_monitor) begin
             bus_monitor.item_collected_port.connect(scb.ap_in);
-            bus_monitor.item_collected_port.connect(m_predictor.ap);
-
+            bus_monitor.csr_ap.connect(m_predictor.bus_in);
             // Rerouting the bus monitor to the individual slave sequencers
             foreach (slave_agents[i]) begin
                 bus_monitor.request_aport.connect(slave_agents[i].seq.request_export);

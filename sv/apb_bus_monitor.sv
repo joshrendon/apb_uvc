@@ -9,6 +9,7 @@ class apb_bus_monitor extends uvm_monitor;
     virtual apb_interface vif;
     uvm_analysis_port #(apb_item) item_collected_port;
     uvm_analysis_port #(apb_item) request_aport;
+    uvm_analysis_port #(apb_item) csr_ap;
 
     // State tracking for B2B detection and transaction sequencing
     bit last_transaction_completed;
@@ -20,6 +21,7 @@ class apb_bus_monitor extends uvm_monitor;
         super.new(name,parent);
         item_collected_port = new("item_collected_port", this);
         request_aport = new("request_aport", this);
+        csr_ap        = new("csr_ap", this);
         last_transaction_completed = 0;
         prev_psel_active = 0;
         prev_psel_value = '0;
@@ -55,6 +57,8 @@ class apb_bus_monitor extends uvm_monitor;
         apb_item trans;
         int psel_idx;
         apb_logic_data_t wdata;
+        uvm_reg mreg;
+        uvm_status_e status;
         wdata = '0;
 
         // Wait for any slave to be selected
@@ -116,7 +120,14 @@ class apb_bus_monitor extends uvm_monitor;
                     end
                 end
                 assert(cfg.storage != null) else `uvm_fatal("apb_bus_monitor", "cfg.storage null!")
-                cfg.storage.write(trans.paddr, wdata);
+                if (cfg.is_csr_addr(trans.paddr)) begin
+                    `uvm_info("apb_bus_monitor", "is_csr_addr", UVM_LOW)
+                    //mreg = cfg.reg_block.get_reg_by_name(trans.paddr);
+                    //mreg.predict( wdata, UVM_PREDICT_DIRECT);
+                    //write(status, wdata);
+                end else begin
+                    cfg.storage.write(trans.paddr, wdata);
+                end
             end
         end
         `uvm_info("apb_bus_monitor", $sformatf("apb_state: %p", apb_state.name()), UVM_LOW)
@@ -173,6 +184,13 @@ class apb_bus_monitor extends uvm_monitor;
             `uvm_info("MON_DBG", $sformatf("Calling write() on port with handle @%0d", clone_done.get_inst_id()), UVM_LOW)
 
             item_collected_port.write(clone_done);
+
+            if (trans.paddr >= 32'h4000_0000 && trans.paddr <= 32'h4000_FFFF) begin
+                apb_item csr_clone;
+                $cast(csr_clone, trans.clone());
+                `uvm_info("MON_CSR", $sformatf("Broadcasting CSR access: ADDR: 0x%0h", csr_clone.paddr), UVM_LOW)
+                csr_ap.write(csr_clone);
+            end
 
             `uvm_info("MON_DBG", "write() completed successfully", UVM_LOW)
         end : write_item_collected_port

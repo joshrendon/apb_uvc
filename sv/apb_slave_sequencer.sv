@@ -7,6 +7,7 @@ class apb_slave_sequencer extends uvm_sequencer#(apb_item);
     uvm_analysis_imp #(apb_item, apb_slave_sequencer) request_export;
     uvm_tlm_analysis_fifo #(apb_item) request_fifo;
     apb_slave_config     s_cfg;
+    apb_reg_block        reg_block;
 
     function new(string name="apb_slave_sequencer", uvm_component parent=null);
         super.new(name,parent);
@@ -16,6 +17,7 @@ class apb_slave_sequencer extends uvm_sequencer#(apb_item);
         super.build_phase(phase);
         request_export = new("request_export", this);
         request_fifo = new("request_fifo", this);
+        uvm_config_db#(apb_reg_block)::get(this, "*", "reg_block", reg_block);
     endfunction
 
     function void connect_phase(uvm_phase phase);
