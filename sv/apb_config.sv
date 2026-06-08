@@ -44,6 +44,7 @@ class apb_agent_config extends uvm_object;
     // Handles to shared storage and addr_map
     apb_storage  storage;
     apb_addr_map addr_map;
+    apb_reg_block reg_block;
 
     `uvm_object_utils_begin(apb_agent_config);
         `uvm_field_enum(uvm_active_passive_enum, is_active, UVM_DEFAULT)
@@ -53,6 +54,7 @@ class apb_agent_config extends uvm_object;
         `uvm_field_int(has_coverage,                        UVM_DEFAULT)
         `uvm_field_object(storage,                          UVM_DEFAULT)
         `uvm_field_object(addr_map,                         UVM_DEFAULT)
+        `uvm_field_object(reg_block,                         UVM_DEFAULT)
     `uvm_object_utils_end
 
     function new(string name = "apb_agent_config");
@@ -117,6 +119,7 @@ class apb_config extends uvm_object;
     // Singletons shared by all agents
     apb_storage storage;
     apb_addr_map addr_map;
+    apb_reg_block reg_block;
 
     `uvm_object_utils_begin(apb_config)
         `uvm_field_object(master_config,       UVM_DEFAULT)
@@ -125,6 +128,7 @@ class apb_config extends uvm_object;
         `uvm_field_int(num_slaves,             UVM_DEFAULT)
         `uvm_field_object(storage,             UVM_DEFAULT)
         `uvm_field_object(addr_map,            UVM_DEFAULT)
+        `uvm_field_object(reg_block,           UVM_DEFAULT)
     `uvm_object_utils_end
 
     function new(string name = "apb_config");
@@ -137,6 +141,7 @@ class apb_config extends uvm_object;
     extern function void add_master(string name, uvm_active_passive_enum is_active=UVM_ACTIVE);
     extern function int get_slave_psel_by_addr(apb_addr_t address);
     extern function string get_slave_name_by_addr(apb_addr_t address);
+    extern function bit is_csr_addr(apb_addr_t address);
 endclass
 
 function void apb_config::add_slave(string name, apb_addr_t start_address, apb_addr_t end_address, int psel_index, uvm_active_passive_enum is_active=UVM_ACTIVE);
@@ -152,8 +157,8 @@ function void apb_config::add_slave(string name, apb_addr_t start_address, apb_a
     s_cfg.addr_map      = this.addr_map;
     this.addr_map.add_entry(start_address, end_address, psel_index);
     this.num_slaves++;
-    `uvm_info("apb_config", $sformatf("slv_cfg.storage: %s", s_cfg.storage.sprint()), UVM_NONE)
-    `uvm_info("apb_config", $sformatf("slv_cfg.addr_map: %s", s_cfg.addr_map.sprint()), UVM_NONE)
+    `uvm_info("apb_config", $sformatf("slv_cfg.storage: %s", s_cfg.storage.sprint()), UVM_LOW)
+    `uvm_info("apb_config", $sformatf("slv_cfg.addr_map: %s", s_cfg.addr_map.sprint()), UVM_LOW)
     slave_configs.push_back(s_cfg);
 endfunction : add_slave
 
@@ -164,9 +169,9 @@ function void apb_config::add_master(string name, uvm_active_passive_enum is_act
     master_config.is_active = is_active;
     master_config.storage   = this.storage;
     master_config.addr_map  = this.addr_map;
-    master_config.num_select_lines = master_config.num_select_lines << 1;
-    `uvm_info("apb_config", $sformatf("mst_cfg.storage: %s", master_config.storage.sprint()), UVM_NONE)
-    `uvm_info("apb_config", $sformatf("mst_cfg.addr_map: %s", master_config.addr_map.sprint()), UVM_NONE)
+    master_config.num_select_lines++;
+    `uvm_info("apb_config", $sformatf("mst_cfg.storage: %s", master_config.storage.sprint()), UVM_LOW)
+    `uvm_info("apb_config", $sformatf("mst_cfg.addr_map: %s", master_config.addr_map.sprint()), UVM_LOW)
 endfunction : add_master
 
 function int apb_config::get_slave_psel_by_addr(apb_addr_t address);
@@ -187,14 +192,30 @@ function string apb_config::get_slave_name_by_addr(apb_addr_t address);
     return "";
 endfunction : get_slave_name_by_addr
 
+function bit apb_config::is_csr_addr(apb_addr_t address);
+    uvm_reg_addr_t base;
+    uvm_reg_addr_t size;
+    uvm_reg_addr_t addr;
+
+    if (this.reg_block == null || this.reg_block.default_map == null)
+        return 0;
+
+    base = this.reg_block.default_map.get_base_addr();
+    size = this.reg_block.default_map.get_size();
+
+    // Promote to full width before comparison
+    addr = uvm_reg_addr_t'(address);
+    is_csr_addr = (addr >= base && addr < (base + size));
+endfunction : is_csr_addr
+
 
 class default_apb_config extends apb_config;
     `uvm_object_utils(default_apb_config)
     function new(string name="default_apb_config");
         super.new(name);
         add_master("master", UVM_ACTIVE);
-        add_slave("slave0", 32'h4000_0000, 32'h4000_FFFF, 0, UVM_ACTIVE);
-        add_slave("slave1", 32'h4001_0000, 32'h4001_FFFF, 1, UVM_ACTIVE);
+        add_slave("slave0", 32'h4000_0000, 32'h4001_FFFF, 0, UVM_ACTIVE);
+        add_slave("slave1", 32'h4002_0000, 32'h4002_FFFF, 1, UVM_ACTIVE);
     endfunction
 endclass
 `endif

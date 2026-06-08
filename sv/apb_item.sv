@@ -52,14 +52,6 @@ class apb_item extends uvm_sequence_item;
         return 1;
     endfunction
 
-    //virtual function void do_print(uvm_printer printer);
-    //    printer.m_string = convert2string();
-    //endfunction
-
-    constraint paddr_limit {
-        paddr inside {[32'h4000_0000 : 32'h4001_FFFF]};
-    }
-
     constraint psel_onehot {
         (psel & (psel-1)) == 0;
         psel != 0;

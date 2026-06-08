@@ -11,8 +11,6 @@ class apb_master_driver extends apb_driver;
 
         if(!uvm_config_db#(apb_agent_config)::get(this,"", "cfg", cfg))
             `uvm_fatal("NO_CFG", "Config object not found!")
-
-        //assert($cast(s_cfg, cfg)) else `uvm_fatal("apb_slave_driver", "couldn't cast to s_cfg")
     endfunction : build_phase
 
     virtual task run_phase(uvm_phase phase);
@@ -31,15 +29,21 @@ class apb_master_driver extends apb_driver;
 
     virtual task send_to_dut(apb_item trans);
         //int slave_idx = cfg.get_slave_psel_by_addr(trans.paddr);
-        int slave_idx = cfg.addr_map.decode(trans.paddr);
-
         int wait_cycles;
+        int slave_idx = cfg.addr_map.decode(trans.paddr);
         logic [`APB_MAX_DATA_WIDTH-1:0] wdata = 32'b0;
         logic [`APB_MAX_DATA_WIDTH-1:0] rdata = 0;
         logic [`APB_MAX_DATA_WIDTH-1:0] final_wdata = '0;
+
+        `uvm_info("APB_MST_DRV", $sformatf("slave_idx: %0d", slave_idx), UVM_LOW)
+
+        if (slave_idx == -1) begin
+            `uvm_error("APB_MST_DRV_UNMAP", $sformatf("No physical slave mapped to 0x%0h", trans.paddr))
+        end
+
         //`uvm_info("APB_MASTER_DRIVER", "send_to_dut recieved seq - trans", UVM_LOW)
-        `uvm_info("APB_MASTER_DRIVER", $sformatf("send_to_dut() req:\n%s", trans.sprint()), UVM_LOW)
-        `uvm_info("APB_MASTER_DRIVER", $sformatf("slave_idx: %0d", slave_idx), UVM_LOW)
+        `uvm_info("APB_MST_DRV", $sformatf("send_to_dut()\n%s", trans.sprint()), UVM_LOW)
+        `uvm_info("APB_MST_DRV", $sformatf("slave_idx: %0d", slave_idx), UVM_LOW)
 
         @(vif.master_cb);
         //vif.master_cb.psel    <= trans.psel[slave_idx];
@@ -50,7 +54,7 @@ class apb_master_driver extends apb_driver;
         vif.master_cb.penable <= 1'b0;
 
         //`uvm_info("DEBUG_DRV", $sformatf("Driving PSEL: %0b for ADDR: %0h", trans.psel, trans.paddr), UVM_LOW)
-        `uvm_info("DRV_DEBUG", $sformatf("Mapping ADDR %h to Slave Index %0d", trans.paddr, slave_idx), UVM_LOW)
+        `uvm_info("APB_MST_DRV", $sformatf("Mapping ADDR %h to Slave Index %0d", trans.paddr, slave_idx), UVM_LOW)
 
         if (trans.pwrite) begin
             `uvm_info(get_type_name(), "Write transaction", UVM_HIGH)
@@ -59,7 +63,7 @@ class apb_master_driver extends apb_driver;
                     wdata[(i*8) +: 8] = trans.pdata[(i*8) +: 8];
                 end
             end
-            `uvm_info("APB_MASTER_DRIVER", $sformatf("pdata: 0x%0h, pstrb: 0b%0b, wdata: 0x%0h", trans.pdata, trans.pstrb, wdata), UVM_LOW)
+            `uvm_info("APB_MST_DRV", $sformatf("pdata: 0x%0h, pstrb: 0b%0b, wdata: 0x%0h", trans.pdata, trans.pstrb, wdata), UVM_LOW)
             vif.master_cb.pwdata  <= wdata;
            
         end

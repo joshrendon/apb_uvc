@@ -13,7 +13,7 @@ class reg_leds extends uvm_reg;
         leds = uvm_reg_field::type_id::create("leds");
         //parent, size, lsb_pos, access, volatile, resetval, has_reset,
         //is_rand, individually_accessible
-        leds.configure(this, 4, 0, "RO", 0, 4'h0, 1, 1, 0);
+        leds.configure(this, 4, 0, "RW", 0, 4'h0, 1, 1, 0);
     endfunction
 endclass
 
@@ -30,7 +30,7 @@ class reg_rgb_leds extends uvm_reg;
         leds = uvm_reg_field::type_id::create("leds");
         //parent, size, lsb_pos, access, volatile, resetval, has_reset,
         //is_rand, individually_accessible
-        leds.configure(this, 4, 0, "RW", 0, 4'h0, 1, 1, 0);
+        leds.configure(this, 6, 0, "RW", 0, 4'h0, 1, 1, 0);
     endfunction
 endclass
 
@@ -79,7 +79,7 @@ class reg_scratch extends uvm_reg;
 
     virtual function void build();
         val = uvm_reg_field::type_id::create("val");
-        val.configure(this, 32, 0, "RW", 0, 0, 1, 0, 1);
+        val.configure(this, 32, 0, "RW", 0, 32'h0, 1, 0, 1);
     endfunction
 endclass
 
@@ -96,7 +96,7 @@ class apb_reg_block extends uvm_reg_block;
     endfunction
 
     virtual function build();
-        default_map = create_map("default_map", 'h4000_1000, 4, UVM_LITTLE_ENDIAN);
+        default_map = create_map("default_map", `APB_CSR_REGION_BASE_ADDR, 4, UVM_LITTLE_ENDIAN);
 
         GPIO_LEDS = reg_leds::type_id::create("GPIO_LEDS");
         GPIO_LEDS.configure(this);
